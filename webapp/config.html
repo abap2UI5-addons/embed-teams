@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>abap2UI5 for Teams - tab configuration</title>
+    <link rel="stylesheet" href="config.css">
+    <!-- The configuration page of the channel and chat tab (the manifest's
+         configurableTabs configurationUrl). Teams shows it in the "Add a tab"
+         dialog; config.js lets the user pick the abap2UI5 app and saves the
+         tab with pages.config.setConfig( ). Plain DOM, no UI5 - it is a form
+         with two fields. TeamsJS as on index.html, the same version and
+         hash (test/bsp.test.mjs). -->
+    <script
+        src="https://res.cdn.office.net/teams-js/2.59.0/js/MicrosoftTeams.min.js"
+        integrity="sha384-uF/e/QuPrfS8PQH8Tn/GHTrmwnGuEB7wAGqVCVj8Y39Fgwsz86rr5w4sZ1EN1ewZ"
+        crossorigin="anonymous"
+    ></script>
+    <script src="teams_init.js"></script>
+    <script src="config.js" defer></script>
+</head>
+<body>
+    <main class="z2ui5tmConfig">
+        <h1 class="z2ui5tmConfigTitle">abap2UI5 tab</h1>
+        <p class="z2ui5tmConfigHint">Which abap2UI5 app of the SAP system should the tab show?</p>
+        <label class="z2ui5tmConfigLabel" for="z2ui5tm-config-app">App (ABAP class)</label>
+        <input id="z2ui5tm-config-app" class="z2ui5tmConfigInput" type="text" maxlength="42" autocomplete="off" spellcheck="false" placeholder="Z2UI5_CL_TM_DEMO">
+        <label class="z2ui5tmConfigLabel" for="z2ui5tm-config-name">Tab name</label>
+        <input id="z2ui5tm-config-name" class="z2ui5tmConfigInput" type="text" maxlength="128" autocomplete="off" placeholder="abap2UI5">
+        <p id="z2ui5tm-config-status" class="z2ui5tmConfigStatus" role="status"></p>
+        <p class="z2ui5tmConfigPreview">Tab page: <a id="z2ui5tm-config-preview" target="_blank" rel="noopener noreferrer"></a></p>
+    </main>
+</body>
+</html>
