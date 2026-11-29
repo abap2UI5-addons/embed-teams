@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>abap2UI5 for Teams</title>
+    <link rel="stylesheet" href="host.css">
+    <!-- TeamsJS first, from Microsoft's CDN, in a pinned version with its
+         integrity hash (the hash of the same file in the npm package
+         @microsoft/teams-js - test/bsp.test.mjs checks both against
+         package-lock.json). teams_init.js starts microsoftTeams.app.initialize( )
+         at once. No inline script anywhere: a Content-Security-Policy
+         without 'unsafe-inline' needs nothing extra. The CDN host is the
+         one to allow in script-src (README, "Content-Security-Policy"). -->
+    <script
+        src="https://res.cdn.office.net/teams-js/2.59.0/js/MicrosoftTeams.min.js"
+        integrity="sha384-uF/e/QuPrfS8PQH8Tn/GHTrmwnGuEB7wAGqVCVj8Y39Fgwsz86rr5w4sZ1EN1ewZ"
+        crossorigin="anonymous"
+    ></script>
+    <script src="teams_init.js"></script>
+    <!-- UI5 of this system (resources/ of a BSP under /sap/bc/ui5_ui5 is the
+         system's UI5). The theme here is the one for Teams' default theme;
+         host.js switches to the one for the user's Teams theme before the
+         app starts, and again whenever Teams reports a change.
+         frameOptions allow: Teams shows the tab in an iframe - what may
+         frame this page is the server's frame-ancestors (README). host.js
+         starts the abap2UI5 app. -->
+    <script
+        id="sap-ui-bootstrap"
+        src="resources/sap-ui-core.js"
+        data-sap-ui-theme="sap_horizon"
+        data-sap-ui-compatVersion="edge"
+        data-sap-ui-async="true"
+        data-sap-ui-frameOptions="allow"
+        data-sap-ui-resourceroots='{
+            "z2ui5tm": "./",
+            "z2ui5.embed": "./thirdparty/z2ui5/embed/"
+        }'
+        data-sap-ui-oninit="module:z2ui5tm/host"
+    ></script>
+</head>
+<body class="sapUiBody sapUiSizeCompact">
+    <div id="z2ui5tm-root" class="z2ui5tmRoot">
+        <div id="z2ui5tm-message" class="z2ui5tmMessage" role="status" hidden>
+            <span id="z2ui5tm-message-text" class="z2ui5tmMessageText"></span>
+            <button id="z2ui5tm-message-close" class="z2ui5tmMessageClose" type="button" title="Close" aria-label="Close">&#x2715;</button>
+        </div>
+        <div id="z2ui5tm-app" class="z2ui5tmApp"></div>
+    </div>
+</body>
+</html>

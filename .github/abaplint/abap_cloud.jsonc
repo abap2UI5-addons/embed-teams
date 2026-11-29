@@ -1,0 +1,42 @@
+{
+  "global": {
+    "files": "/../../src/**/*.*",
+    // the BSP of the host page: ABAP Cloud has no BSP applications - there
+    // the host page is served next to the system (README, "ABAP Cloud")
+    "exclude": ["/src/02/z2ui5_tm"]
+  },
+  "dependencies": [
+    {
+      "url": "https://github.com/abapedia/steampunk-2305-api-intersect-702",
+      "folder": "/../../.abaplint-deps/steampunk",
+      "files": "/src/**/*.*"
+    },
+    {
+      // main, declared (CONVENTIONS section 9); the embed control of the host
+      // page needs abap2UI5 1.145.0 or later (?z2ui5-bundle)
+      "url": "https://github.com/abap2UI5/abap2UI5",
+      "branch": "main",
+      "folder": "/../../.abaplint-deps/abap2UI5",
+      "files": "/src/**/*.*"
+    }
+  ],
+  "syntax": {
+    "version": "Cloud",
+    "errorNamespace": "."
+  },
+  "rules": {
+    "downport": true,
+    "begin_end_names": true,
+    "check_ddic": true,
+    "check_include": true,
+    "check_syntax": true,
+    "global_class": true,
+    "definitions_top": false,
+    "implement_methods": true,
+    "method_implemented_twice": true,
+    "parser_error": true,
+    "superclass_final": true,
+    "unknown_types": true,
+    "xml_consistency": true
+  }
+}

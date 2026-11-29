@@ -1,0 +1,21 @@
+node_modules/
+package-lock.json
+src/
+test/e2e/.build/
+test/e2e/.deps/
+test-results/
+playwright-report/
+.abaplint-deps/
+dist/
+build/
+# a written app package (npm run manifest)
+appPackage/
+# the documentation site - the same files in every addon (site/.vitepress/
+# config.mts says so), formatted where they come from, not here
+site/
+# the namespace rename - the same file in every addon (its header says so),
+# kept byte for byte
+.github/scripts/rename.mjs
+# the monthly dependency update - the same file in every repository (its
+# header says so), kept byte for byte
+.github/scripts/update-deps.mjs

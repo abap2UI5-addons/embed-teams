@@ -1,0 +1,26 @@
+node_modules/
+.abaplint-deps/
+*.log
+test-results/
+playwright-report/
+test/e2e/.build/
+test/e2e/.deps/
+/appPackage/
+/appPackage.zip
+dist/
+site/node_modules/
+site/.vitepress/cache/
+site/.vitepress/dist/
+build/
+
+# the shared CI template (rap-ext .github/ci/README.md): its scripts and the
+# sibling checkouts of pin-deps.mjs
+.deps/
+.ci-template/
+
+# npm run rename: the renamed tree, the clones it renames along, its config
+.github/out/
+.github/abaplint/output/
+.github/abaplint/rename-deps/
+.github/abaplint/rename_run.json
+/.rename_run.json
