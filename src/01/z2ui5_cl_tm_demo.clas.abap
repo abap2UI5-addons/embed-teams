@@ -10,13 +10,13 @@ CLASS z2ui5_cl_tm_demo DEFINITION PUBLIC FINAL CREATE PUBLIC.
       END OF ty_s_row.
     TYPES ty_t_row TYPE STANDARD TABLE OF ty_s_row WITH EMPTY KEY.
 
-    DATA rows        TYPE ty_t_row.
-    DATA status      TYPE string.
-    DATA status_type TYPE string.
+    DATA rows          TYPE ty_t_row.
+    DATA status        TYPE string.
+    DATA status_type   TYPE string.
+    DATA identity_note TYPE string.
 
   PROTECTED SECTION.
     DATA client     TYPE REF TO z2ui5_if_client.
-    DATA sap_user   TYPE string.
     DATA roundtrips TYPE i.
 
     METHODS view_display.
@@ -91,7 +91,7 @@ CLASS z2ui5_cl_tm_demo IMPLEMENTATION.
 
     page->tag( `Text`
         )->a( n = `id`    v = `identityNote`
-        )->a( n = `text`  t = |The Teams user is a hint for display. Who runs this app is decided by the SAP logon: { sap_user }.|
+        )->a( n = `text`  v = client->_bind( identity_note )
         )->a( n = `class` v = `sapUiSmallMargin` ).
 
     page->ele( `FlexBox`
@@ -144,7 +144,7 @@ CLASS z2ui5_cl_tm_demo IMPLEMENTATION.
   METHOD model_init.
 
     DATA(host) = param( `teams_host` ).
-    sap_user = sy-uname.
+    identity_note = |The Teams user is a hint for display. Who runs this app is decided by the SAP logon: { sy-uname }.|.
 
     add_row( label = `Host`        value = host ).
     add_row( label = `Client`      value = param( `teams_client` ) ).

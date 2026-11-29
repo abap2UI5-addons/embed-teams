@@ -1,0 +1,76 @@
+name: check-teams
+
+# The Teams app's own files: ESLint and Prettier, the Node tests (app package
+# generator, BSP format, page rules, the TeamsJS pin), the generated BSP
+# src/02 against webapp/ and the embed control of the lockfile (bsp:check),
+# and an app package written by npm run manifest, validated against the
+# PUBLISHED manifest schema (npm run manifest:validate - an online check,
+# which is why the Node tests validate against the schema copy of
+# @microsoft/app-manifest as well).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "37 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-teams-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run bsp:check
+
+  manifest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Write an app package
+        run: >-
+          npm run manifest --
+          --host https://my.sap.example
+          --path /sap/bc/ui5_ui5/sap/z2ui5_tm/index.html
+          --app Z2UI5_CL_TM_DEMO
+          --client 100
+          --valid-domain idp.example
+          --entra-app-id 0b6b3f0e-4b8e-4d2a-9d55-2f0a8f3c1e11
+          --out appPackage
+      - name: Validate it against the published schema
+        run: |
+          for wait in 0 10 30; do
+            sleep "$wait"
+            npm run manifest:validate -- appPackage && exit 0
+          done
+          exit 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: app-package
+          path: |
+            appPackage/
+            appPackage.zip
+          if-no-files-found: ignore
