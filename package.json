@@ -17,6 +17,7 @@
   },
   "scripts": {
     "manifest": "node scripts/manifest.mjs",
+    "manifest:validate": "node scripts/validate-manifest.mjs",
     "bsp": "node scripts/build-bsp.mjs",
     "bsp:check": "node scripts/build-bsp.mjs --check",
     "dist": "node scripts/build-bsp.mjs --dist",
