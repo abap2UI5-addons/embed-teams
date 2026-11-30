@@ -11,7 +11,7 @@ name: build-rename
 # reads and prints on every run: abaplint cannot rename the BSP Z2UI5_TM
 # (abap2UI5 backlog item abaplint-rename-wapa). The branch holds the demo
 # app only; the host page stays the one BSP of the system and starts the
-# renamed app through its URL parameters (README, "Install").
+# renamed app through its URL parameters (README, "Installation").
 
 on:
   workflow_dispatch:

@@ -1,6 +1,6 @@
 // The BSP of src/02 and the pages in it: what abapGit needs to pull it
 // without a diff, and the rules of the pages that break silently - in
-// Teams, where no test of ours runs (AGENTS.md, "Rules for the host page").
+// Teams, where no test of ours runs (AGENTS.md, "Rules for the pages").
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
