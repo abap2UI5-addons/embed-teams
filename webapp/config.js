@@ -31,6 +31,8 @@
   var status = document.getElementById("z2ui5tm-config-status");
   var preview = document.getElementById("z2ui5tm-config-preview");
   var inTeams = false;
+  // what the status line says while the form is valid outside Teams
+  var notice = { text: "", kind: "info" };
 
   function current() {
     var app = appInput.value.trim().toUpperCase();
@@ -66,6 +68,8 @@
       setStatus("The tab needs a name.", "error");
     } else if (inTeams) {
       setStatus("Save adds the tab with " + c.app + ".", "info");
+    } else {
+      setStatus(notice.text, notice.kind);
     }
     preview.textContent = c.valid ? contentUrl(c.app) : "";
     if (c.valid) preview.href = contentUrl(c.app);
@@ -115,16 +119,21 @@
   update();
 
   if (!z2ui5tm) {
-    setStatus("TeamsJS could not be loaded.", "warning");
+    notice = { text: "TeamsJS could not be loaded.", kind: "warning" };
+    update();
     return;
   }
   z2ui5tm.ready.then(function (info) {
     if (info.status !== "teams") {
-      setStatus(
-        "Not running in Microsoft Teams - this page is the tab's " +
-          "configuration dialog in Teams. The link shows the tab page.",
-        "warning",
-      );
+      notice = {
+        text:
+          info.status === "missing"
+            ? "TeamsJS could not be loaded."
+            : "Not running in Microsoft Teams - this page is the tab's " +
+              "configuration dialog in Teams. The link shows the tab page.",
+        kind: "warning",
+      };
+      update();
       return;
     }
     inTeams = true;

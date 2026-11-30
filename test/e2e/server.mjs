@@ -17,7 +17,8 @@
 // answer that URL with test/e2e/teams-stub.js - or with the real TeamsJS of
 // node_modules/@microsoft/teams-js.
 //
-//   node test/e2e/server.mjs [--port 4310] [--ui5 1.136|1.71] [--csp]
+//   node test/e2e/server.mjs [--port 4310] [--host 127.0.0.1] [--ui5 1.136|1.71]
+//                            [--csp]
 //
 // --csp sends the Content-Security-Policy the README recommends for the
 // host page with every page of the BSP (the tests use it).

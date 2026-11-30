@@ -369,7 +369,7 @@ outside Teams:
 | `teams_upn` | `user.userPrincipalName` | display only - see [Authentication](#authentication) |
 
 plus every other URL parameter of the page except `app`, `endpoint`,
-`themes` and `sap-*` (`--param` in the manifest). Read them from
+`themes`, `sap-*` and `teams_*` (`--param` in the manifest). Read them from
 `client->get( )-t_comp_params`, as the demo does
 (`src/01/z2ui5_cl_tm_demo.clas.abap`):
 
