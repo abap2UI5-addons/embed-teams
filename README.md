@@ -482,16 +482,38 @@ iframe, the Storage Access API in Safari and the Mac and iOS webviews; the
 
 ## Next
 
-- **Stage 2: notifications from ABAP** - an ABAP API that sends a Teams
-  activity feed notification through Microsoft Graph
-  (`sendActivityNotification`): `activities` in the manifest, an Entra app
-  with the application permission `TeamsActivity.Send`, the Graph call from
-  ABAP, and a notification that opens the tab on the right app (deep link,
-  `subPageId`). Not part of this stage.
-- Single sign-on: `getAuthToken( )` in the page and a token the SAP system
-  accepts ([Authentication](#authentication)).
-- The logon window again when the session ends while the app runs - it
-  needs a hook in the abap2UI5 frontend.
+The open points, in the order they should be taken:
+
+1. **Run it in a real tenant.** Nothing below is worth building before the
+   list under [What is tested](#what-is-tested), "Not verified", is worked
+   through with a Microsoft 365 tenant and an SAP system reachable over
+   https: the package installs, the tab loads in Teams on the web, the
+   desktop and a phone, the logon window opens and its session reaches the
+   iframe. It settles the `frame-ancestors` list, the Content-Security-Policy
+   and the ICM rule of this README, what an ICF node answers the session
+   check, and whether the BSP's second node serves the logon page.
+2. **The logon window again when the session ends while the app runs.**
+   Today the abap2UI5 frontend reports "Session expired" and the user
+   reloads the tab. The tab page needs to hear of it - a hook in the
+   abap2UI5 frontend or in the embed control.
+3. **Single sign-on with the Teams user**: `getAuthToken( )` in the page and
+   a token the SAP system accepts ([Authentication](#authentication)). It
+   depends on the landscape (token exchange, or a proxy in front), so it
+   will be a documented reference setup rather than code that fits every
+   system - and the abap2UI5 frontend cannot send a token with its requests
+   yet.
+4. **One source for what embed-teams and embed-excel share.** `logon.js` and
+   its test are the same bytes in both, kept in step by hand; the BSP
+   build and the test server are copies as well. A shared package would end
+   that.
+5. **Stage 2: notifications from ABAP** - an ABAP API that sends a Teams
+   activity feed notification through Microsoft Graph
+   (`sendActivityNotification`): `activities` in the manifest, an Entra app
+   with the application permission `TeamsActivity.Send`, the Graph call from
+   ABAP, and a notification that opens the tab on the right app (deep link,
+   `subPageId`).
+6. **A first release**: a tag, a version in `changelog.txt`, and the
+   "proof of concept" status gone - after point 1.
 
 ## Development
 
