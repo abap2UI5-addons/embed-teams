@@ -42,13 +42,13 @@ Three things are **not** here and must not be copied in:
 
 | Path | |
 |---|---|
-| `webapp/` | The pages, the source of the BSP: `index.html` (the tab), `host.js` (the UI5 module that maps the theme and starts the app), `teams_init.js` (TeamsJS initialization and the theme map, shared by both pages), `host.css`, `config.html` / `config.js` / `config.css` (the configuration page, plain DOM) |
+| `webapp/` | The pages, the source of the BSP: `index.html` (the tab), `host.js` (the UI5 module that maps the theme and starts the app), `teams_init.js` (TeamsJS initialization and the theme map, shared by all pages), `logon.js` (the session check and the logon in a window - the same file in embed-excel), `auth.html` / `auth.js` (the logon page the window shows, plain DOM), `host.css`, `config.html` / `config.js` / `config.css` (the configuration page, plain DOM) |
 | `src/01/` | `Z2UI5_CL_TM_DEMO`, the demo app |
 | `src/02/` | **Generated**: the BSP `Z2UI5_TM` (pages, page directory, `UI5RepositoryPathMapping.xml`), its two ICF nodes, `package.devc.xml` - `npm run bsp` |
 | `scripts/build-bsp.mjs` | `webapp/` + the embed control -> `src/02` (`npm run bsp`, `bsp:check`), or -> `dist/` (`npm run dist`) |
 | `scripts/manifest.mjs` | The app package generator (`npm run manifest -- --host ...`): `manifest.json`, generated icons, the zip |
 | `scripts/validate-manifest.mjs` | A written package against the published schema (`npm run manifest:validate`, online) |
-| `test/*.test.mjs` | Node tests: the app package, the BSP format, the page rules, the TeamsJS pin, the theme map (`npm test`) |
+| `test/*.test.mjs` | Node tests: the app package, the BSP format, the page rules, the TeamsJS pin, the theme map, `logon.js` (`npm test`) |
 | `test/e2e/` | The Playwright smoke test: `server.mjs` (one origin like the system: the BSP as delivered, `@abap2ui5/node-runtime` with the demo, UI5 from npm), `teams-stub.js`, `tab.spec.mjs`, `build-backend.mjs` |
 | `examples/approuter/` | Serving the pages without a BSP - documented, not tested |
 | `site/` | The GitHub Pages site - the same files in every addon, only `site.json`, `index.md` and `guide.md`'s description are this repository's |
@@ -93,6 +93,15 @@ These break silently - in Teams, where no test of ours runs.
   `index.html` next to itself as `contentUrl`. Never accept a URL from
   outside for the endpoint, a script or the tab. The `app` parameter is
   checked against an ABAP class name before anything starts.
+- **The logon is `logon.js`'s, and the same in embed-excel.** The tab page
+  asks the service for a session before the app starts (a `HEAD`, redirect
+  manual); only a clear "logon" answer (401, a redirect, an HTML page) shows
+  *Sign in* - anything else starts the app, so a system the probe misreads
+  still runs. The window opens **in the click** (a later one is blocked),
+  the Storage Access API is asked only in a frame and only after the window.
+  The logon page is a path on this origin (`logon.path`), never a URL from
+  outside; `auth.html` reports to Teams only what it probed itself. A
+  change to `logon.js` or `test/logon.test.mjs` goes into both repositories.
 - **The page decides nothing about the app.** It picks the class, hands over
   the URL parameters and the `teams_*` context values, sets the theme, and
   shows one plain-DOM message line when Teams or the app is not there.
@@ -187,7 +196,9 @@ in `src/02`.
 
 **What the gates cannot prove**: that Teams installs the package, the real
 TeamsJS against a real Teams host, the configuration dialog in Teams, any
-logon in the iframe, the `frame-ancestors` list. The README's "What is
+logon against a real system (the test server only plays one: a 401, a
+redirect to an identity provider and back, cookies), the `frame-ancestors`
+list. The README's "What is
 tested" lists it; keep that list honest when something gets verified by hand.
 
 ## Namespace rename

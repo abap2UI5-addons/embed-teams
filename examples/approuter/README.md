@@ -23,6 +23,9 @@ which is what the Teams app needs (README, "How it works").
   `frame-ancestors` of the main README.
 - The approuter's XSUAA logon is a redirect like any other: inside the Teams
   iframe it meets the same limits as a SAML logon of the system (README,
-  "Authentication").
+  "Authentication"). For the logon window, serve `index.html`, its scripts
+  and styles with `"authenticationType": "none"` (routes of their own before
+  the last one) and keep `auth.html` and the service behind `xsuaa`; the
+  package then needs no `--logon`.
 - abap2UI5 fetches a CSRF token when the approuter's route asks for one
   (abap2UI5 1.146.0 and later).

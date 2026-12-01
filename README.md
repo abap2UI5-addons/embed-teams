@@ -19,8 +19,8 @@ abapGit, a demo app, the app package generator and the tests.
 
 > **Status: proof of concept.** CI proves the host page against a stand-in
 > for TeamsJS; nobody has run it in a real Teams tenant yet - see
-> [What is tested](#what-is-tested). This is stage 1: the tab. Notifications
-> from ABAP are [next](#next).
+> [What is tested](#what-is-tested). This is stage 1: the tab, with a logon
+> in a window of Teams. Notifications from ABAP are [next](#next).
 
 - [How it works](#how-it-works)
 - [Requirements](#requirements)
@@ -100,9 +100,9 @@ puts both under one host ([Without a BSP](#without-a-bsp)).
   user's device, not by a Microsoft server. A host only inside the company
   network works on devices inside it (or on VPN); Teams on a phone outside
   it shows an error.
-- **A logon that works inside the Teams iframe** - read
-  [Authentication](#authentication) before you roll it out; a SAML redirect
-  does not.
+- **A logon that reaches the Teams iframe** - read
+  [Authentication](#authentication) before you roll it out: a SAML redirect
+  does not work inside the iframe, so the tab signs in in a window of Teams.
 - **Teams**: the new Teams on Windows and Mac, Teams on the web, Teams on iOS
   and Android - every client that runs TeamsJS 2.x. Custom apps have to be
   allowed in your tenant ([Deploy to users](#deploy-to-users)).
@@ -116,12 +116,13 @@ puts both under one host ([Without a BSP](#without-a-bsp)).
    runs abap2UI5 - branch `main`, or on NetWeaver 7.02 - 7.40 the branch
    `702`, downported automatically from `main` on every push. It brings
    - `Z2UI5_CL_TM_DEMO` - the demo app (`src/01`),
-   - the BSP application `Z2UI5_TM` - the tab page, the configuration page
-     and the embed control (`src/02`, generated - see [Development](#development)),
+   - the BSP application `Z2UI5_TM` - the tab page, the configuration page,
+     the logon page and the embed control (`src/02`, generated - see [Development](#development)),
    - the ICF nodes `/sap/bc/ui5_ui5/sap/z2ui5_tm` and `/sap/bc/bsp/sap/z2ui5_tm`.
-2. **SICF**: check that `/sap/bc/ui5_ui5/sap/z2ui5_tm` is active, with the
-   same logon settings as abap2UI5's `/sap/bc/z2ui5` - and read
-   [Authentication](#authentication).
+2. **SICF**: check that `/sap/bc/ui5_ui5/sap/z2ui5_tm` is active - and read
+   [Authentication](#authentication) for its logon settings: the same as
+   abap2UI5's `/sap/bc/z2ui5` where that logon works in an iframe, none
+   where it is a redirect.
 3. **Try it in a browser** first:
    `https://<sap-host>/sap/bc/ui5_ui5/sap/z2ui5_tm/index.html?app=Z2UI5_CL_TM_DEMO`
    shows the demo with a line "Not running in Microsoft Teams" - the page is
@@ -170,7 +171,8 @@ writes `appPackage/manifest.json`, `appPackage/color.png`,
 | `--client`, `--language` | `sap-client`, `sap-language` for both pages |
 | `--themes` | The UI5 themes for Teams' default, dark and contrast theme, comma-separated (default `sap_horizon,sap_horizon_dark,sap_horizon_hcb`) |
 | `--endpoint` | The abap2UI5 service when it is not `/sap/bc/z2ui5` |
-| `--param name=value` | A startup parameter for the app (`client->get( )-t_comp_params`); repeatable. `app`, `endpoint`, `themes`, `name` and `teams_*` are taken |
+| `--logon` | The logon page when it is not `auth.html` next to the tab page: the copy behind the SAP logon, e.g. `/sap/bc/bsp/sap/z2ui5_tm/auth.html` - [Authentication](#authentication) |
+| `--param name=value` | A startup parameter for the app (`client->get( )-t_comp_params`); repeatable. `app`, `endpoint`, `themes`, `logon`, `name` and `teams_*` are taken |
 | `--valid-domain` | One more domain the tab may navigate to (`validDomains`; `idp.example`, `*.example.com`); repeatable |
 | `--entra-app-id` | The Microsoft Entra app for single sign-on (`webApplicationInfo`) - [Authentication](#authentication) |
 | `--entra-resource` | Its Application ID URI (default `api://<host>/<entra-app-id>`) |
@@ -245,35 +247,69 @@ matter in a browser tab decide here:
    blocks or partitions third-party cookies (Safari, Chrome with tracking
    protection) may still drop them.
 
-The two ways out, neither built in stage 1:
+**What the tab does about it.** Before the app starts, the tab page asks
+the abap2UI5 service whether it has a session (a `HEAD`, which runs no app).
+With a session the app starts as before. Without one - `401`, a redirect or
+a logon page as the answer - it shows **Sign in** instead of the app and
+opens the **logon page** `auth.html` in a top-level window of Teams
+(`microsoftTeams.authentication.authenticate( )`), where SAML, Kerberos or a
+password logon work as in a browser. When the window is gone the page asks
+the service again and starts the app.
 
-- **Entra ID single sign-on through TeamsJS**: the page calls
-  `microsoftTeams.authentication.getAuthToken( )` and gets an Entra ID token
-  for the user without any prompt or redirect. It needs an Entra app
-  registration with the Application ID URI `api://<sap-host>/<client id>`, a
-  scope `access_as_user` and the Teams clients pre-authorized
-  (`1fec8e78-bce4-4aaf-ab1b-5451cc387264` desktop and mobile,
-  `5e3ce6c0-2b1f-4285-8d4b-75ee78787346` web), the package written with
-  `--entra-app-id <client id>` (`webApplicationInfo`), and **an SAP system
-  that accepts the token** - an Entra ID token is not an SAP logon: it has
-  to be exchanged (OAuth 2.0 on-behalf-of for a SAML assertion the system
-  trusts, then the system's OAuth 2.0 SAML bearer grant), or something in
-  front of the system (SAP Web Dispatcher, an approuter, a reverse proxy)
-  has to take it. The page would then send the resulting token with its
-  requests to the abap2UI5 service.
-- **The TeamsJS authentication popup**: the page calls
-  `microsoftTeams.authentication.authenticate({ url })` with a logon page of
-  the SAP system; Teams opens it as a **top-level popup window**, where SAML,
-  Kerberos or a password logon work as in a browser. The popup ends with
-  `authentication.notifySuccess( )`, the tab reloads - and finds the session
-  only if the cookie set in the popup reaches the iframe (point 2: first-party
-  in the popup, third-party in the tab). For that to hold, the page has to be
-  served without a logon of its own (so it can open the popup at all) while
-  the abap2UI5 service keeps its logon.
+For that the two pages need different logon settings in SICF:
+
+- **The tab page without a logon**, so that it can show the button at all:
+  the node `/sap/bc/ui5_ui5/sap/z2ui5_tm` with a technical user in its
+  *Logon Data* (a user without authorizations - the pages are static files).
+  Check that the node issues no logon ticket for that user.
+- **The logon page behind the logon**: the BSP has a second node,
+  `/sap/bc/bsp/sap/z2ui5_tm`, which serves the same pages. Give it the logon
+  of abap2UI5's `/sap/bc/z2ui5` and write the package with
+  `--logon /sap/bc/bsp/sap/z2ui5_tm/auth.html`. Opened in the window, the
+  system shows its logon first and `auth.html` after it; the page tells
+  Teams (`authentication.notifySuccess( )`), and the window closes by
+  itself.
+- **The abap2UI5 service** keeps its logon.
+
+Without `--logon` the window shows `auth.html` next to the tab page. Where
+that copy is not behind a logon, it says so and offers the abap2UI5 service
+itself as the logon: the user signs in there and closes the window by hand.
+It works with no second node, but is one step more for the user.
+
+**The session has to reach the iframe.** The window sets the SAP session
+cookies as first-party cookies; the iframe reads them as third-party
+cookies (point 2). So they need `SameSite=None; Secure` and **must not be
+`Partitioned`** - a partitioned cookie of the window is not the iframe's.
+Where the browser keeps third-party cookies from the iframe anyway (Safari,
+Teams on a Mac or an iPhone), the page asks for them with the Storage Access
+API after the logon: one more click on **Continue**, and the browser may
+show a prompt of its own. Where neither helps, the tab keeps showing
+*Sign in*.
+
+Nothing changes where the tab page is behind a logon that works in the
+iframe and the cookies arrive: the service answers the first question, and
+no button is shown.
+
+**Not built: Entra ID single sign-on through TeamsJS.** The page would call
+`microsoftTeams.authentication.getAuthToken( )` and get an Entra ID token
+for the user without any prompt or window. It needs an Entra app
+registration with the Application ID URI `api://<sap-host>/<client id>`, a
+scope `access_as_user` and the Teams clients pre-authorized
+(`1fec8e78-bce4-4aaf-ab1b-5451cc387264` desktop and mobile,
+`5e3ce6c0-2b1f-4285-8d4b-75ee78787346` web), the package written with
+`--entra-app-id <client id>` (`webApplicationInfo`), and **an SAP system
+that accepts the token** - an Entra ID token is not an SAP logon: it has
+to be exchanged (OAuth 2.0 on-behalf-of for a SAML assertion the system
+trusts, then the system's OAuth 2.0 SAML bearer grant), or something in
+front of the system (SAP Web Dispatcher, an approuter, a reverse proxy)
+has to take it. The page would then send the resulting token with its
+requests to the abap2UI5 service - which the abap2UI5 frontend cannot do
+yet.
 
 Either way **the SAP host must be reachable from the user's device and listed
-in `validDomains`** (the generator lists `--host`); an identity provider the
-tab navigates to needs `--valid-domain`. Logons that do not redirect -
+in `validDomains`** (the generator lists `--host`, which covers the logon
+page, the first page of the window); whether an identity provider the
+window is sent to needs `--valid-domain` as well is not verified. Logons that do not redirect -
 X.509 client certificates, Kerberos/SPNEGO on domain-joined Windows - may work
 in the iframe as they are; **not verified**.
 
@@ -344,7 +380,8 @@ serve the pages **on the same origin** as the abap2UI5 service:
 
 - `npm run dist` writes the pages with the embed control to `dist/`.
 - `examples/approuter/` has an `xs-app.json` that serves `dist/`, routes
-  `/sap/bc/z2ui5` to the system and `resources/` to UI5 - see its README.
+  `/sap/bc/z2ui5` to the system and `resources/` to UI5 - see its README,
+  also for the logon window.
 - Write the app package for that origin and path:
   `npm run manifest -- --host https://<approuter> --path /index.html`
   (plus `--endpoint` when the service has another path).
@@ -394,9 +431,13 @@ is lint-clean for ABAP Standard, ABAP Cloud and the 7.02 downport.
 
 ## Limitations
 
-- **Logon** - see [Authentication](#authentication): no SAML redirect in the
-  iframe, third-party cookies, nothing of SSO built yet. This decides
-  whether the PoC works in your landscape at all.
+- **Logon** - see [Authentication](#authentication): the logon happens in a
+  window of Teams and its session has to reach the iframe as a third-party
+  cookie; no single sign-on with the Teams user yet. This decides whether
+  the PoC works in your landscape at all.
+- **A session that ends while the app runs** is reported by the abap2UI5
+  frontend ("Session expired"); the tab does not open the logon window by
+  itself then - reload the tab.
 - **Reachability**: the SAP host has to be reachable from every device that
   opens the tab.
 - **Any class name**: the configuration page takes whatever class the user
@@ -421,6 +462,8 @@ is lint-clean for ABAP Standard, ABAP Cloud and the 7.02 downport.
 | The embedded app renders with the Teams context and answers a roundtrip | the same, with the BSP pages exactly as abapGit delivers them, under the README's CSP |
 | Outside Teams, TeamsJS blocked, Teams silent, a bad `app` | the same |
 | The real TeamsJS 2.59.0 with the page's integrity hash, in a browser tab | the same, with the file of the npm package (identical to the CDN's) |
+| The logon: no session -> *Sign in* -> the logon page in a window (behind a logon that redirects to an identity provider and back) -> the app starts; the logon page without a logon; a `logon` parameter from outside | the same - the test server asks for a logon, the stub opens a real window |
+| `logon.js`: paths, the answers of the service, the order of window and Storage Access API | `npm test`, in a sandbox |
 | The configuration page: validity, Save -> `setConfig( )` with the tab URL, a refused save, an existing tab | the stub records every call |
 | The app package: schema 1.30, URLs, ids, icons, the zip, option checks | `npm test` (offline, Microsoft's schema copy); the published schema in CI (online) |
 | The BSP: abapGit format, page directory, ICF file names, generated = committed, the TeamsJS pin | `npm test`, `npm run bsp:check` |
@@ -430,20 +473,47 @@ is lint-clean for ABAP Standard, ABAP Cloud and the 7.02 downport.
 installs the package (admin center, sideloading, Developer Portal
 validation); the page in a real Teams iframe on the web, the desktop and
 mobile (the real TeamsJS against a real host, its theme events, the context
-values); the configuration dialog in Teams; any logon in the iframe; the
+values); the configuration dialog in Teams; **the logon against a real
+system** - what an ICF node answers a `HEAD` without a session, the node
+`/sap/bc/bsp/sap/z2ui5_tm` serving `auth.html` and its scripts, Teams'
+authentication window on each client, the session cookies reaching the
+iframe, the Storage Access API in Safari and the Mac and iOS webviews; the
 `frame-ancestors` list; the ICM rewrite example; the approuter example.
 
 ## Next
 
-- **Stage 2: notifications from ABAP** - an ABAP API that sends a Teams
-  activity feed notification through Microsoft Graph
-  (`sendActivityNotification`): `activities` in the manifest, an Entra app
-  with the application permission `TeamsActivity.Send`, the Graph call from
-  ABAP, and a notification that opens the tab on the right app (deep link,
-  `subPageId`). Not part of this stage.
-- Single sign-on: `getAuthToken( )` in the page and a token the SAP system
-  accepts ([Authentication](#authentication)).
-- The authentication popup as a fallback logon.
+The open points, in the order they should be taken:
+
+1. **Run it in a real tenant.** Nothing below is worth building before the
+   list under [What is tested](#what-is-tested), "Not verified", is worked
+   through with a Microsoft 365 tenant and an SAP system reachable over
+   https: the package installs, the tab loads in Teams on the web, the
+   desktop and a phone, the logon window opens and its session reaches the
+   iframe. It settles the `frame-ancestors` list, the Content-Security-Policy
+   and the ICM rule of this README, what an ICF node answers the session
+   check, and whether the BSP's second node serves the logon page.
+2. **The logon window again when the session ends while the app runs.**
+   Today the abap2UI5 frontend reports "Session expired" and the user
+   reloads the tab. The tab page needs to hear of it - a hook in the
+   abap2UI5 frontend or in the embed control.
+3. **Single sign-on with the Teams user**: `getAuthToken( )` in the page and
+   a token the SAP system accepts ([Authentication](#authentication)). It
+   depends on the landscape (token exchange, or a proxy in front), so it
+   will be a documented reference setup rather than code that fits every
+   system - and the abap2UI5 frontend cannot send a token with its requests
+   yet.
+4. **One source for what embed-teams and embed-excel share.** `logon.js` and
+   its test are the same bytes in both, kept in step by hand; the BSP
+   build and the test server are copies as well. A shared package would end
+   that.
+5. **Stage 2: notifications from ABAP** - an ABAP API that sends a Teams
+   activity feed notification through Microsoft Graph
+   (`sendActivityNotification`): `activities` in the manifest, an Entra app
+   with the application permission `TeamsActivity.Send`, the Graph call from
+   ABAP, and a notification that opens the tab on the right app (deep link,
+   `subPageId`).
+6. **A first release**: a tag, a version in `changelog.txt`, and the
+   "proof of concept" status gone - after point 1.
 
 ## Development
 
