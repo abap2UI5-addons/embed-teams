@@ -22,6 +22,8 @@ const REAL = fs.readFileSync(
 const BSP = "/sap/bc/ui5_ui5/sap/z2ui5_tm";
 const TAB = `${BSP}/index.html`;
 const CONFIG = `${BSP}/config.html`;
+// the BSP's second ICF node - in the logon tests the one behind the logon
+const BSP_LOGON = "/sap/bc/bsp/sap/z2ui5_tm";
 const TEAMS_JS =
   /^https:\/\/res\.cdn\.office\.net\/teams-js\/[\d.]+\/js\/MicrosoftTeams\.min\.js$/;
 const VALID_DOMAINS =
@@ -30,12 +32,15 @@ const VALID_DOMAINS =
 const CORS = { "Access-Control-Allow-Origin": "*" };
 
 // teams: what window.__stubTeams says (teams-stub.js), or "real" for the
-// TeamsJS of node_modules, or "blocked" for a CDN that does not answer
+// TeamsJS of node_modules, or "blocked" for a CDN that does not answer.
+// everywhere: the stub for every page of the browser context - the window
+// of a logon needs it as well.
 async function open(
   page,
-  { teams = {}, url = `${TAB}?app=Z2UI5_CL_TM_DEMO` } = {},
+  { teams = {}, url = `${TAB}?app=Z2UI5_CL_TM_DEMO`, everywhere = false } = {},
 ) {
   const problems = [];
+  const scope = everywhere ? page.context() : page;
   page.on("pageerror", (e) => problems.push(`pageerror: ${e.message}`));
   page.on("console", (m) => {
     const text = m.text();
@@ -68,10 +73,10 @@ async function open(
   } else if (teams === "blocked") {
     await page.route(TEAMS_JS, (route) => route.abort());
   } else {
-    await page.addInitScript((given) => {
+    await scope.addInitScript((given) => {
       window.__stubTeams = given;
     }, teams);
-    await page.route(TEAMS_JS, (route) =>
+    await scope.route(TEAMS_JS, (route) =>
       route.fulfill({
         contentType: "text/javascript",
         body: STUB,
@@ -81,13 +86,16 @@ async function open(
     // the stub is not the file the integrity hash names: without the
     // attribute the browser takes it. Only that attribute goes - the rest of
     // the page is the BSP as delivered (the "real" tests keep it).
-    await page.route(/\/z2ui5_tm\/(index|config)\.html/, async (route) => {
-      const response = await route.fetch();
-      const html = await response.text();
-      const stripped = html.replace(/\s+integrity="sha384-[^"]+"/, "");
-      if (stripped === html) throw new Error("no integrity attribute");
-      await route.fulfill({ response, body: stripped });
-    });
+    await scope.route(
+      /\/z2ui5_tm\/(index|config|auth)\.html/,
+      async (route) => {
+        const response = await route.fetch();
+        const html = await response.text();
+        const stripped = html.replace(/\s+integrity="sha384-[^"]+"/, "");
+        if (stripped === html) throw new Error("no integrity attribute");
+        await route.fulfill({ response, body: stripped });
+      },
+    );
   }
   await page.goto(url);
   return problems;
@@ -314,4 +322,100 @@ test("the configuration page: an existing tab, a refused save, outside Teams", a
     "href",
     /\/z2ui5_tm\/index\.html\?app=Z2UI5_CL_TM_DEMO$/,
   );
+});
+
+// --- the logon ---------------------------------------------------------------
+// The cookie z2ui5-logon=1 makes the test server a system that asks for a
+// logon (server.mjs): the abap2UI5 service and the BSP's second node answer
+// only with a session, the tab page itself is served without one.
+async function askForLogon(page, baseURL) {
+  await page
+    .context()
+    .addCookies([{ name: "z2ui5-logon", value: "1", url: baseURL }]);
+}
+
+test("no session: Sign in opens the logon page in a window of Teams, then the app starts", async ({
+  page,
+  baseURL,
+}) => {
+  await askForLogon(page, baseURL);
+  const logon = `${BSP_LOGON}/auth.html`;
+  const problems = await open(page, {
+    everywhere: true,
+    url: `${TAB}?app=Z2UI5_CL_TM_DEMO&sap-client=100&logon=${encodeURIComponent(logon)}`,
+  });
+  const message = page.locator("#z2ui5tm-message");
+  await expect(message).toContainText("You are not signed in");
+  await expect(page.locator("#z2ui5tm-message-close")).toBeHidden();
+  // nothing of the app before the logon
+  await expect(page.locator(".sapMPage")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(strip(page, "Running in Teams (desktop)")).toBeVisible();
+  await expect(message).toBeHidden();
+  const teams = await page.evaluate(() => ({
+    calls: window.__teams.calls,
+    authUrl: window.__teams.authUrl,
+  }));
+  expect(teams.calls).toContain("authentication.authenticate");
+  expect(teams.authUrl).toBe(
+    `${baseURL}${logon}?sap-client=100&endpoint=%2Fsap%2Fbc%2Fz2ui5`,
+  );
+  // the logon is not handed to the app as a startup parameter
+  await expect(page.getByText(logon)).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Roundtrip" }).click();
+  await expect(
+    strip(page, "Roundtrip 1 answered by the SAP system"),
+  ).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test("no session, the logon page without a logon: it offers the SAP page, the app starts when the window is gone", async ({
+  page,
+  baseURL,
+}) => {
+  await askForLogon(page, baseURL);
+  const problems = await open(page, {
+    everywhere: true,
+    teams: { mode: "outside" },
+  });
+  await expect(page.locator("#z2ui5tm-message")).toContainText(
+    "You are not signed in",
+  );
+  const [popup] = await Promise.all([
+    page.waitForEvent("popup"),
+    page.getByRole("button", { name: "Sign in" }).click(),
+  ]);
+  // auth.html next to the tab page - the default, not behind the logon
+  expect(new URL(popup.url()).pathname).toBe(`${BSP}/auth.html`);
+  await expect(popup.locator("#z2ui5tm-auth-status")).toContainText(
+    "not behind the logon of the SAP system",
+  );
+  await popup.getByRole("link", { name: "Open the SAP logon" }).click();
+  await popup.waitForURL(/\/sap\/bc\/z2ui5/);
+  await popup.close();
+
+  await expect(
+    strip(page, "Not running in Microsoft Teams - open the app as a tab"),
+  ).toBeVisible();
+  await expect(page.locator("#z2ui5tm-message")).toContainText(
+    "Not running in Microsoft Teams",
+  );
+  expect(problems).toEqual([]);
+});
+
+test("a logon parameter from outside is not opened", async ({
+  page,
+  baseURL,
+}) => {
+  await askForLogon(page, baseURL);
+  await open(page, {
+    everywhere: true,
+    url: `${TAB}?app=Z2UI5_CL_TM_DEMO&logon=${encodeURIComponent("https://evil.example/auth.html")}`,
+  });
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect
+    .poll(() => page.evaluate(() => window.__teams.authUrl))
+    .toBe(`${baseURL}${BSP}/auth.html?endpoint=%2Fsap%2Fbc%2Fz2ui5`);
 });

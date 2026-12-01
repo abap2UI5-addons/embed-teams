@@ -22,6 +22,9 @@
 //                            one the configuration page suggests
 //                            (default Z2UI5_CL_TM_DEMO)
 //   --endpoint <path>        the abap2UI5 service, when not /sap/bc/z2ui5
+//   --logon <path>           the logon page on the system, when it is not
+//                            auth.html next to the tab page - the copy of it
+//                            behind the SAP logon (README, "Authentication")
 //   --client <nnn>           sap-client for the pages
 //   --language <xx>          sap-language for the pages
 //   --themes <d,k,c>         the UI5 themes for Teams' default, dark and
@@ -91,7 +94,7 @@ export const ICONS = {
   outline: { file: "outline.png", size: 32 },
 };
 
-const CLASS_NAME = /^(\/[A-Z0-9_]{1,10}\/)?[A-Z0-9_]{1,30}$/;
+const CLASS_NAME = /^(?=.{1,30}$)(\/[A-Z0-9_]{1,10}\/)?[A-Z0-9_]{1,30}$/;
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SEMVER = /^\d{1,5}\.\d{1,5}\.\d{1,5}$/;
 const THEME = /^[a-z][a-z0-9_]{0,39}$/;
@@ -113,6 +116,7 @@ const KNOWN = new Set([
   "path",
   "app",
   "endpoint",
+  "logon",
   "client",
   "language",
   "themes",
@@ -390,6 +394,12 @@ export function buildManifest(opts) {
   const shared = new URLSearchParams();
   if (opts.endpoint)
     shared.set("endpoint", absolutePath(opts.endpoint, "--endpoint"));
+  if (opts.logon) {
+    const logon = absolutePath(opts.logon, "--logon");
+    if (!logon.endsWith(".html"))
+      throw new Error(`--logon '${logon}' is no page (.html)`);
+    shared.set("logon", logon);
+  }
   if (opts.client) {
     if (!/^\d{3}$/.test(opts.client))
       throw new Error(`--client '${opts.client}' is no client`);
@@ -415,10 +425,10 @@ export function buildManifest(opts) {
     const name = eq > 0 ? p.slice(0, eq) : "";
     if (
       !/^[A-Za-z][A-Za-z0-9_]*$/.test(name) ||
-      /^(app|endpoint|themes|name|teams_.*)$/i.test(name)
+      /^(app|endpoint|themes|logon|name|teams_.*)$/i.test(name)
     ) {
       throw new Error(
-        `--param '${p}' is no name=value (app, endpoint, themes, name and teams_* are taken)`,
+        `--param '${p}' is no name=value (app, endpoint, themes, logon, name and teams_* are taken)`,
       );
     }
     shared.append(name, p.slice(eq + 1));

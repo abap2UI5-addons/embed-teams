@@ -1,9 +1,14 @@
 // A stand-in for TeamsJS in the smoke test: the tests answer
 // https://res.cdn.office.net/teams-js/<version>/js/MicrosoftTeams.min.js with
 // this file. It models only what the pages use - app.initialize( ),
-// app.getContext( ), app.registerOnThemeChangeHandler( ) and
-// pages.config.setValidityState / registerOnSaveHandler / setConfig - and
-// records every call in window.__teams, where the tests read it.
+// app.getContext( ), app.registerOnThemeChangeHandler( ),
+// pages.config.setValidityState / registerOnSaveHandler / setConfig and
+// authentication.authenticate / notifySuccess - and records every call in
+// window.__teams, where the tests read it.
+//
+// authentication.authenticate({ url }) opens the URL in a real window, as
+// Teams does, and settles when the page in it calls notifySuccess( ) (which
+// closes it) or when the window is closed by hand ("CancelledByUser").
 //
 // window.__stubTeams (set by the test before the page loads):
 //   mode         "teams" (default): initialize( ) resolves, getContext( )
@@ -103,6 +108,30 @@
       registerOnThemeChangeHandler: function (handler) {
         needsInit("app.registerOnThemeChangeHandler");
         state.themeHandlers.push(handler);
+      },
+    },
+    authentication: {
+      authenticate: function (parameters) {
+        needsInit("authentication.authenticate");
+        state.authUrl = parameters.url;
+        return new Promise(function (resolve, reject) {
+          var opened = window.open(parameters.url, "_blank");
+          state.authDone = function (result) {
+            state.authDone = null;
+            resolve(result);
+          };
+          var timer = setInterval(function () {
+            if (!opened || !opened.closed) return;
+            clearInterval(timer);
+            if (state.authDone) reject(new Error("CancelledByUser"));
+          }, 100);
+        });
+      },
+      notifySuccess: function (result) {
+        needsInit("authentication.notifySuccess");
+        var parent = window.opener && window.opener.__teams;
+        if (parent && parent.authDone) parent.authDone(result);
+        window.close();
       },
     },
     pages: {

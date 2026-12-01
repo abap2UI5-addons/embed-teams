@@ -19,7 +19,7 @@ import {
 const require = createRequire(import.meta.url);
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const webapp = (name) => readFileSync(join(root, "webapp", name), "utf8");
-const PAGES = ["index.html", "config.html"];
+const PAGES = ["index.html", "config.html", "auth.html"];
 
 test("src/02 is what scripts/build-bsp.mjs builds", () => {
   const files = buildFiles();
@@ -70,6 +70,9 @@ test("every page is in the page directory, the start page is index.html", () => 
   for (const page of [
     "config.html",
     "config.js",
+    "auth.html",
+    "auth.js",
+    "logon.js",
     "teams_init.js",
     "host.js",
     "thirdparty/z2ui5/embed/Container.js",
@@ -128,11 +131,18 @@ test("the pages load TeamsJS first, then teams_init.js, then the rest", () => {
     const teams = head.indexOf("res.cdn.office.net/teams-js/");
     const init = head.indexOf('src="teams_init.js"');
     assert.ok(teams >= 0 && init > teams, `${name}: TeamsJS, teams_init`);
-    const next =
-      name === "index.html"
-        ? head.indexOf('src="resources/sap-ui-core.js"')
-        : head.indexOf('src="config.js"');
+    const next = head.indexOf(
+      {
+        "index.html": 'src="resources/sap-ui-core.js"',
+        "config.html": 'src="config.js"',
+        "auth.html": 'src="auth.js"',
+      }[name],
+    );
     assert.ok(next > init, `${name}: after teams_init.js`);
+    if (name === "config.html") continue;
+    // the logon before whatever starts the app or reports the session
+    const logon = head.indexOf('src="logon.js"');
+    assert.ok(logon > init && next > logon, `${name}: logon.js in between`);
   }
 });
 
@@ -159,10 +169,13 @@ test("UI5 is bootstrapped from the system, frameable, with the page's roots", ()
   assert.match(html, /"z2ui5\.embed": "\.\/thirdparty\/z2ui5\/embed\/"/);
   assert.match(html, /data-sap-ui-oninit="module:z2ui5tm\/host"/);
   assert.doesNotMatch(webapp("config.html"), /sap-ui-core/);
+  assert.doesNotMatch(webapp("auth.html"), /sap-ui-core/);
 });
 
 test("the scripts stay on the UI5 1.71 floor and away from eval and markup", () => {
-  const js = ["host.js", "teams_init.js", "config.js"].map(webapp).join("\n");
+  const js = ["host.js", "teams_init.js", "config.js", "auth.js", "logon.js"]
+    .map(webapp)
+    .join("\n");
   assert.doesNotMatch(
     js,
     /\beval\s*\(|new Function|innerHTML|outerHTML|insertAdjacentHTML|document\.write/,
@@ -242,4 +255,16 @@ test("teams_init.js reports what TeamsJS answered", async () => {
     },
   };
   assert.equal((await teamsInit("", outside).ready).status, "outside");
+});
+
+test("an ABAP class name has 30 characters, the namespace included", () => {
+  for (const name of ["host.js", "config.js"]) {
+    const source = webapp(name).match(/CLASS_NAME = (\/.+\/);/)[1];
+    const pattern = new RegExp(source.slice(1, -1));
+    assert.ok(pattern.test("Z2UI5_CL_TM_DEMO"), name);
+    assert.ok(pattern.test("/ABCDEFGHIJ/CL_TM_DEMO"), name);
+    assert.ok(pattern.test("A".repeat(30)), name);
+    assert.ok(!pattern.test("A".repeat(31)), name);
+    assert.ok(!pattern.test(`/ABCDEFGHIJ/${"A".repeat(19)}`), name);
+  }
 });

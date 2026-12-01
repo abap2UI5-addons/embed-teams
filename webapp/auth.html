@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>abap2UI5 for Teams - sign in</title>
+    <link rel="stylesheet" href="config.css">
+    <!-- The logon page: the tab page opens it in a top-level window of Teams
+         (authentication.authenticate) when the abap2UI5 service has no
+         session. Served behind the SAP logon, it is shown only after the
+         logon - auth.js then tells Teams, which closes the window. Plain
+         DOM, no UI5. TeamsJS as on index.html, the same version and hash
+         (test/bsp.test.mjs). -->
+    <script
+        src="https://res.cdn.office.net/teams-js/2.59.0/js/MicrosoftTeams.min.js"
+        integrity="sha384-uF/e/QuPrfS8PQH8Tn/GHTrmwnGuEB7wAGqVCVj8Y39Fgwsz86rr5w4sZ1EN1ewZ"
+        crossorigin="anonymous"
+    ></script>
+    <script src="teams_init.js"></script>
+    <script src="logon.js"></script>
+    <script src="auth.js" defer></script>
+</head>
+<body>
+    <main class="z2ui5tmConfig">
+        <h1 class="z2ui5tmConfigTitle">abap2UI5 sign-in</h1>
+        <p id="z2ui5tm-auth-status" class="z2ui5tmConfigStatus z2ui5tmConfigStatus-info" role="status">Checking the session of the SAP system ...</p>
+        <p id="z2ui5tm-auth-open" class="z2ui5tmConfigPreview" hidden><a id="z2ui5tm-auth-link" rel="noopener noreferrer">Open the SAP logon</a></p>
+    </main>
+</body>
+</html>

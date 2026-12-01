@@ -18,6 +18,9 @@
         crossorigin="anonymous"
     ></script>
     <script src="teams_init.js"></script>
+    <!-- The logon before the app starts: does the abap2UI5 service have a
+         session, and if not, "Sign in" in a window of Teams (auth.html). -->
+    <script src="logon.js"></script>
     <!-- UI5 of this system (resources/ of a BSP under /sap/bc/ui5_ui5 is the
          system's UI5). The theme here is the one for Teams' default theme;
          host.js switches to the one for the user's Teams theme before the
@@ -43,6 +46,7 @@
     <div id="z2ui5tm-root" class="z2ui5tmRoot">
         <div id="z2ui5tm-message" class="z2ui5tmMessage" role="status" hidden>
             <span id="z2ui5tm-message-text" class="z2ui5tmMessageText"></span>
+            <button id="z2ui5tm-message-action" class="z2ui5tmMessageAction" type="button" hidden></button>
             <button id="z2ui5tm-message-close" class="z2ui5tmMessageClose" type="button" title="Close" aria-label="Close">&#x2715;</button>
         </div>
         <div id="z2ui5tm-app" class="z2ui5tmApp"></div>

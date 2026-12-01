@@ -202,6 +202,8 @@ test("parameters reach both pages, escaped", () => {
     "DE",
     "--endpoint",
     "/sap/bc/z2ui5_custom",
+    "--logon",
+    "/sap/bc/bsp/sap/z2ui5_tm/auth.html",
     "--param",
     "plant=1000",
     "--param",
@@ -221,6 +223,10 @@ test("parameters reach both pages, escaped", () => {
     );
     assert.equal(url.searchParams.get("sap-language"), "DE");
     assert.equal(url.searchParams.get("endpoint"), "/sap/bc/z2ui5_custom");
+    assert.equal(
+      url.searchParams.get("logon"),
+      "/sap/bc/bsp/sap/z2ui5_tm/auth.html",
+    );
     assert.equal(url.searchParams.get("plant"), "1000");
     assert.equal(url.searchParams.get("note"), "a&b <c>");
   }
@@ -260,6 +266,10 @@ test("refuses what Teams or the host page would refuse", () => {
     [["--host", HOST, "--path", "//evil.example/x.html"], /no absolute path/],
     [["--host", HOST, "--path", "/sap/bc/x/"], /no page/],
     [["--host", HOST, "--client", "1"], /no client/],
+    [["--host", HOST, "--logon", "https://idp.example/"], /no absolute path/],
+    [["--host", HOST, "--logon", "/sap/bc/z2ui5"], /no page/],
+    [["--host", HOST, "--param", "logon=/x.html"], /are taken/],
+    [["--host", HOST, "--app", "A".repeat(31)], /no ABAP class name/],
     [["--host", HOST, "--themes", "sap_horizon"], /three themes/],
     [["--host", HOST, "--themes", "a,b,C-1"], /three themes/],
     [["--host", HOST, "--id", "nope"], /no GUID/],

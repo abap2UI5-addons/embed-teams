@@ -15,6 +15,28 @@
     <item>
      <ATTRIBUTES>
       <APPLNAME>Z2UI5_TM</APPLNAME>
+      <PAGEKEY>AUTH.HTML</PAGEKEY>
+      <PAGENAME>auth.html</PAGENAME>
+      <PAGETYPE>X</PAGETYPE>
+      <LAYOUTLANGU>E</LAYOUTLANGU>
+      <VERSION>A</VERSION>
+      <LANGU>E</LANGU>
+     </ATTRIBUTES>
+    </item>
+    <item>
+     <ATTRIBUTES>
+      <APPLNAME>Z2UI5_TM</APPLNAME>
+      <PAGEKEY>AUTH.JS</PAGEKEY>
+      <PAGENAME>auth.js</PAGENAME>
+      <PAGETYPE>X</PAGETYPE>
+      <LAYOUTLANGU>E</LAYOUTLANGU>
+      <VERSION>A</VERSION>
+      <LANGU>E</LANGU>
+     </ATTRIBUTES>
+    </item>
+    <item>
+     <ATTRIBUTES>
+      <APPLNAME>Z2UI5_TM</APPLNAME>
       <PAGEKEY>CONFIG.CSS</PAGEKEY>
       <PAGENAME>config.css</PAGENAME>
       <PAGETYPE>X</PAGETYPE>
@@ -74,6 +96,17 @@
       <PAGENAME>index.html</PAGENAME>
       <MIMETYPE>text/html</MIMETYPE>
       <IS_START_PAGE>X</IS_START_PAGE>
+      <LAYOUTLANGU>E</LAYOUTLANGU>
+      <VERSION>A</VERSION>
+      <LANGU>E</LANGU>
+     </ATTRIBUTES>
+    </item>
+    <item>
+     <ATTRIBUTES>
+      <APPLNAME>Z2UI5_TM</APPLNAME>
+      <PAGEKEY>LOGON.JS</PAGEKEY>
+      <PAGENAME>logon.js</PAGENAME>
+      <PAGETYPE>X</PAGETYPE>
       <LAYOUTLANGU>E</LAYOUTLANGU>
       <VERSION>A</VERSION>
       <LANGU>E</LANGU>
