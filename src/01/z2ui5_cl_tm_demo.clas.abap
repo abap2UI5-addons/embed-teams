@@ -8,7 +8,7 @@ CLASS z2ui5_cl_tm_demo DEFINITION PUBLIC FINAL CREATE PUBLIC.
         label TYPE string,
         value TYPE string,
       END OF ty_s_row.
-    TYPES ty_t_row TYPE STANDARD TABLE OF ty_s_row WITH EMPTY KEY.
+    TYPES ty_t_row TYPE STANDARD TABLE OF ty_s_row WITH DEFAULT KEY.
 
     DATA rows          TYPE ty_t_row.
     DATA status        TYPE string.
@@ -50,12 +50,12 @@ CLASS z2ui5_cl_tm_demo IMPLEMENTATION.
     " the SAP logon, never by teams_upn.
 
     me->client = client.
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       model_init( ).
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -63,14 +63,16 @@ CLASS z2ui5_cl_tm_demo IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `xmlns`        v = `sap.m`
             )->a( n = `xmlns:mvc`    v = `sap.ui.core.mvc`
             )->a( n = `displayBlock` v = `true`
             )->a( n = `height`       v = `100%` ).
 
-    DATA(page) = view->ele( `Page`
+    page = view->ele( `Page`
         )->a( n = `title` v = `abap2UI5 in Microsoft Teams` ).
 
     page->tag( `MessageStrip`
@@ -124,8 +126,11 @@ CLASS z2ui5_cl_tm_demo IMPLEMENTATION.
 
     " what the host page handed over - not get_start_param( ), which asks the
     " URL first: the teams_* values come from the context, never from the URL
-    DATA(params) = client->get( )-t_comp_params.
-    LOOP AT params REFERENCE INTO DATA(entry).
+    DATA params TYPE z2ui5_if_client=>ty_t_name_value.
+    DATA temp1 LIKE LINE OF params.
+    DATA entry LIKE REF TO temp1.
+    params = client->get( )-t_comp_params.
+    LOOP AT params REFERENCE INTO entry.
       IF to_lower( entry->n ) = name.
         result = entry->v.
         RETURN.
@@ -136,14 +141,24 @@ CLASS z2ui5_cl_tm_demo IMPLEMENTATION.
 
   METHOD add_row.
 
-    INSERT VALUE #( label = label
-                    value = COND #( WHEN value IS INITIAL THEN `-` ELSE value ) ) INTO TABLE rows.
+    DATA temp2 TYPE z2ui5_cl_tm_demo=>ty_s_row.
+    DATA temp1 TYPE z2ui5_cl_tm_demo=>ty_s_row-value.
+    CLEAR temp2.
+    temp2-label = label.
+    IF value IS INITIAL.
+      temp1 = `-`.
+    ELSE.
+      temp1 = value.
+    ENDIF.
+    temp2-value = temp1.
+    INSERT temp2 INTO TABLE rows.
 
   ENDMETHOD.
 
   METHOD model_init.
 
-    DATA(host) = param( `teams_host` ).
+    DATA host TYPE string.
+    host = param( `teams_host` ).
     identity_note = |The Teams user is a hint for display. Who runs this app is decided by the SAP logon: { sy-uname }.|.
 
     add_row( label = `Host`        value = host ).
