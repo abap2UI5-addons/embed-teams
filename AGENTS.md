@@ -167,7 +167,7 @@ npm run e2e:build && npm run e2e
 
 | Workflow (`name:`) | Does |
 |---|---|
-| `ci.yaml` (`ci`) | the ABAP part, from the shared CI template of abap2UI5-addons ([rap-ext](https://github.com/abap2UI5-addons/rap-ext/blob/main/.github/ci/README.md), pinned by commit, moved by `bump-deps`): abaplint Standard and Cloud, `npm run check:702`, the abap2UI5 linter (render off), the namespace rename |
+| `ci.yaml` (`ci`) | the ABAP part, from the shared CI template of abap2UI5-addons ([rap-runtime](https://github.com/abap2UI5-addons/rap-runtime/blob/main/.github/ci/README.md), pinned by commit, moved by `bump-deps`): abaplint Standard and Cloud, `npm run check:702`, the abap2UI5 linter (render off), the namespace rename |
 | `build-rename.yaml` (`build-rename`) | template, manual: the renamed demo app pushed to `rename_<name>` - never commit to such a branch by hand |
 | `check-teams.yaml` (`check-teams`) | ESLint, Prettier, `npm test`, `bsp:check`; a written app package against the published schema (`manifest:validate`, online) |
 | `ci-702.yaml` (`ci-702`) | template: on every push to `main` `npm run auto_downport` writes the downported `702` branch, then the same run lints it - never commit to `702` by hand |
