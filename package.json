@@ -48,19 +48,19 @@
     "@abap2ui5/embed-control": "0.3.0"
   },
   "devDependencies": {
-    "@abap2ui5/linter": "^0.13.0",
-    "@abap2ui5/node-runtime": "1.151.0",
-    "@abaplint/cli": "^2.120.125",
-    "@abaplint/transpiler-cli": "2.14.35",
+    "@abap2ui5/linter": "^0.13.2",
+    "@abap2ui5/node-runtime": "1.152.0",
+    "@abaplint/cli": "^2.120.144",
+    "@abaplint/transpiler-cli": "2.14.41",
     "@eslint/js": "^10.0.1",
     "@microsoft/app-manifest": "1.1.4",
     "@microsoft/teams-js": "2.59.0",
     "@openui5/sap.m": "1.136.21",
-    "@playwright/test": "1.64.1",
-    "eslint": "^10.14.0",
+    "@playwright/test": "1.66.0",
+    "eslint": "^10.17.0",
     "express": "5.3.0",
-    "globals": "^17.14.0",
-    "prettier": "^3.9.10",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
     "ui5-1.71-sap.m": "npm:@openui5/sap.m@1.71.81"
   },
   "updateDeps": {
