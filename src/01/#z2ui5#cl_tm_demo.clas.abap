@@ -1,7 +1,7 @@
-CLASS z2ui5_cl_tm_demo DEFINITION PUBLIC FINAL CREATE PUBLIC.
+CLASS /z2ui5/cl_tm_demo DEFINITION PUBLIC FINAL CREATE PUBLIC.
 
   PUBLIC SECTION.
-    INTERFACES z2ui5_if_app.
+    INTERFACES /z2ui5/if_app.
 
     TYPES:
       BEGIN OF ty_s_row,
@@ -16,7 +16,7 @@ CLASS z2ui5_cl_tm_demo DEFINITION PUBLIC FINAL CREATE PUBLIC.
     DATA identity_note TYPE string.
 
   PROTECTED SECTION.
-    DATA client     TYPE REF TO z2ui5_if_client.
+    DATA client     TYPE REF TO /z2ui5/if_client.
     DATA roundtrips TYPE i.
 
     METHODS view_display.
@@ -36,9 +36,9 @@ CLASS z2ui5_cl_tm_demo DEFINITION PUBLIC FINAL CREATE PUBLIC.
 ENDCLASS.
 
 
-CLASS z2ui5_cl_tm_demo IMPLEMENTATION.
+CLASS /z2ui5/cl_tm_demo IMPLEMENTATION.
 
-  METHOD z2ui5_if_app~main.
+  METHOD /z2ui5/if_app~main.
 
     " The demo of abap2UI5-addons/embed-teams: an abap2UI5 app in a tab of
     " Microsoft Teams. The tab's host page (BSP Z2UI5_TM) initializes TeamsJS,
@@ -63,9 +63,9 @@ CLASS z2ui5_cl_tm_demo IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
-    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
-    view = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO /z2ui5/cl_ui5_view_builder.
+    DATA page TYPE REF TO /z2ui5/cl_ui5_view_builder.
+    view = /z2ui5/cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `xmlns`        v = `sap.m`
             )->a( n = `xmlns:mvc`    v = `sap.ui.core.mvc`
@@ -126,7 +126,7 @@ CLASS z2ui5_cl_tm_demo IMPLEMENTATION.
 
     " what the host page handed over - not get_start_param( ), which asks the
     " URL first: the teams_* values come from the context, never from the URL
-    DATA params TYPE z2ui5_if_client=>ty_t_name_value.
+    DATA params TYPE /z2ui5/if_client=>ty_t_name_value.
     DATA temp1 LIKE LINE OF params.
     DATA entry LIKE REF TO temp1.
     params = client->get( )-t_comp_params.
@@ -141,8 +141,8 @@ CLASS z2ui5_cl_tm_demo IMPLEMENTATION.
 
   METHOD add_row.
 
-    DATA temp2 TYPE z2ui5_cl_tm_demo=>ty_s_row.
-    DATA temp1 TYPE z2ui5_cl_tm_demo=>ty_s_row-value.
+    DATA temp2 TYPE /z2ui5/cl_tm_demo=>ty_s_row.
+    DATA temp1 TYPE /z2ui5/cl_tm_demo=>ty_s_row-value.
     CLEAR temp2.
     temp2-label = label.
     IF value IS INITIAL.
