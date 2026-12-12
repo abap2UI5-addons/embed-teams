@@ -20,7 +20,14 @@
   "rules": {
     // the house layout of the view builder chain (view-chain-layout skill)
     "chain-house-layout": { "severity": "warning" },
-    "missing-on-navigated-branch": "warning"
+    "missing-on-navigated-branch": "warning",
+    // Opt-in rules of the linter, on since 2026-12-12 (0.13.2) where they report
+    // nothing here: a list bound to a table seeded past the model's 100-entry
+    // size limit, a timer tick that sets state from a value that differs on
+    // every call, a raw view whose indentation does not follow its tree
+    "bound-aggregation-over-size-limit": "error",
+    "timer-tick-changes-state": "error",
+    "xml-indentation": { "severity": "warning" }
   },
 
   "failOn": "warning"
