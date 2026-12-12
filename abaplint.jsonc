@@ -395,6 +395,40 @@
     // added 2026-11: newer abaplint rules that report nothing here
     "abapdoc_short_link": true,
     "boolean_flag_via_if": true,
-    "cast_via_generic_reference": true
+    "cast_via_generic_reference": true,
+    // rules abap2UI5 runs on its own code that report nothing here, switched on
+    // 2026-12-12 with @abaplint/cli 2.120.144. Those whose default
+    // severity is Warning are written as errors
+    "abapdoc_empty": true,
+    "alias_never_reassigned": true,
+    "bdef_check_syntax": true,
+    "bdef_parser_error": true,
+    "cds_check_syntax": true,
+    "character_field_literal_blanks": {"exclude":[],"severity":"Error","searchPattern":true,"concatenation":true},
+    "copy_chain": true,
+    "definitions_in_module": true,
+    "dynamic_where_empty": true,
+    "field_symbol_never_assigned": true,
+    "forbidden_statement": true,
+    "generic_regex": true,
+    "inline_generic_source": true,
+    "invalid_date_literal": true,
+    "literal_exceeds_target": true,
+    "loop_target_misuse": true,
+    "modify_key_only_table": true,
+    "no_exclamation_escape": true,
+    "no_macros": true,
+    "prefer_inline_cast": true,
+    "prefer_insert_into_table": true,
+    "sequential_read_sorted": {"exclude":[],"severity":"Error"},
+    "sort_required": {"exclude":[],"severity":"Error","binarySearch":true,"adjacentDuplicates":true},
+    "stale_subrc": {"exclude":[],"severity":"Error"},
+    "suspicious_loop": {"exclude":[],"severity":"Error","unchangedCondition":true},
+    "sy_tabix_after_read": true,
+    "try_cast_empty_catch": true,
+    "unhandled_classic_exception": {"exclude":[],"severity":"Error","missingOthers":true,"missingExceptions":true,"allowLiteralArguments":true,"missingErrorMessage":false},
+    "unit_test_assertions": {"exclude":[],"severity":"Error","cannotFail":true,"assertStatement":true},
+    "unnecessary_continue": true,
+    "unnecessary_copy": true
   }
 }
