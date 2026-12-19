@@ -16,7 +16,7 @@
 //   package.devc.xml
 //
 //   npm run bsp          write src/02
-//   npm run bsp:check    build into a temporary folder and fail when src/02
+//   npm run bsp:check    build in memory and fail when src/02
 //                        differs - the CI gate; src/02 is generated, never
 //                        edited by hand
 //   npm run dist         the same pages as plain files in dist/, for an
@@ -34,13 +34,11 @@ import { createHash } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   readdirSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -340,32 +338,26 @@ function main() {
     console.log(`build-bsp: ${files.size} files in src/02 (BSP ${BSP_UP})`);
     return;
   }
-  const scratch = mkdtempSync(join(tmpdir(), "z2ui5tm-bsp-"));
-  try {
-    write(scratch, files);
-    const want = new Set(files.keys());
-    const have = existsSync(target) ? new Set(readdirSync(target)) : new Set();
-    const problems = [];
-    for (const name of want) {
-      if (!have.has(name)) problems.push(`missing: src/02/${name}`);
-      else if (readFileSync(join(target, name), "utf8") !== files.get(name)) {
-        problems.push(`differs: src/02/${name}`);
-      }
+  const want = new Set(files.keys());
+  const have = existsSync(target) ? new Set(readdirSync(target)) : new Set();
+  const problems = [];
+  for (const name of want) {
+    if (!have.has(name)) problems.push(`missing: src/02/${name}`);
+    else if (readFileSync(join(target, name), "utf8") !== files.get(name)) {
+      problems.push(`differs: src/02/${name}`);
     }
-    for (const name of have) {
-      if (!want.has(name)) problems.push(`not generated: src/02/${name}`);
-    }
-    if (problems.length) {
-      console.error(problems.join("\n"));
-      console.error(
-        "build-bsp: src/02 is stale - run npm run bsp and commit the result",
-      );
-      process.exit(1);
-    }
-    console.log(`build-bsp: src/02 is up to date (${files.size} files)`);
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
   }
+  for (const name of have) {
+    if (!want.has(name)) problems.push(`not generated: src/02/${name}`);
+  }
+  if (problems.length) {
+    console.error(problems.join("\n"));
+    console.error(
+      "build-bsp: src/02 is stale - run npm run bsp and commit the result",
+    );
+    process.exit(1);
+  }
+  console.log(`build-bsp: src/02 is up to date (${files.size} files)`);
 }
 
 if (
