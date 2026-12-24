@@ -10,7 +10,7 @@
     },
     {
       "url": "https://github.com/abap2UI5/abap2UI5",
-      "branch": "702",
+      "branch": "1.153.0-702",
       "folder": "/../../.abaplint-deps/abap2UI5-702",
       "files": "/src/**/*.*"
     }

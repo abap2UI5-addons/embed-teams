@@ -12,7 +12,7 @@
       // main, declared (CONVENTIONS section 9); the embed control of the host
       // page needs abap2UI5 1.145.0 or later (?z2ui5-bundle)
       "url": "https://github.com/abap2UI5/abap2UI5",
-      "branch": "main",
+      "branch": "1.153.0",
       "folder": "/.abaplint-deps/abap2UI5",
       "files": "/src/**/*.*"
     }
