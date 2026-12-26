@@ -75,7 +75,7 @@
   },
   "config": {
     "renameSkip": {
-      "src/02/": "the BSP Z2UI5_TM (WAPA) and its two ICF nodes - abaplint 2.120 has no WAPA renamer (abap2UI5 backlog item abaplint-rename-wapa, abaplint PR #4721) and renames an ICF node without the URL hash of its file name; the host page takes its app and its abap2UI5 service from the URL (app, endpoint), so one unrenamed BSP serves every installation"
+      "src/02/": "the BSP Z2UI5_TM (WAPA) and its two ICF nodes - not for want of a renamer (abaplint has one since 2.120.121), but the pages start Z2UI5_CL_TM_DEMO on /sap/bc/z2ui5 when their URL names nothing else, and a rename changes neither default; the host page takes its app and its abap2UI5 service from the URL (app, endpoint), so one unrenamed BSP serves every installation"
     }
   }
 }
