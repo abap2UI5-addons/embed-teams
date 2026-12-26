@@ -8,9 +8,9 @@ name: build-rename
 # installation with the same name.
 #
 # Without src/02 - package.json config, which .github/scripts/rename.mjs
-# reads and prints on every run: abaplint cannot rename the BSP Z2UI5_TM
-# (abap2UI5 backlog item abaplint-rename-wapa). The branch holds the demo
-# app only; the host page stays the one BSP of the system and starts the
+# reads and prints on every run: the pages of the BSP Z2UI5_TM have the
+# unrenamed app and service as their defaults, which a rename does not change
+# (AGENTS.md, "Namespace rename"). The branch holds the demo app only; the host page stays the one BSP of the system and starts the
 # renamed app through its URL parameters (README, "Installation").
 
 on:

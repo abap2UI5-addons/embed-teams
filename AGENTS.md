@@ -205,9 +205,12 @@ tested" lists it; keep that list honest when something gets verified by hand.
 
 As in embed-excel: `npm run rename` and the manual `build-rename` workflow
 rename `src/01` (`Z2UI5_CL_TM_DEMO` -> `ZMYUI5_CL_TM_DEMO` /
-`/CA2UI5/CL_TM_DEMO`); `src/02` is in `renameSkip` (abaplint has no WAPA
-renamer) and stays `Z2UI5_TM`, serving every installation through its URL
-parameters (`app`, `endpoint`). Nothing outside `src/` is renamed.
+`/CA2UI5/CL_TM_DEMO`); `src/02` is in `renameSkip` and stays `Z2UI5_TM`,
+serving every installation through its URL parameters (`app`, `endpoint`).
+abaplint could rename it (since 2.120.121), but not the defaults in the pages:
+`host.js`, `config.js` and `auth.js` name `Z2UI5_CL_TM_DEMO` and
+`/sap/bc/z2ui5`, and would have to derive them from their own address first.
+Nothing outside `src/` is renamed.
 
 ## Conventions
 
